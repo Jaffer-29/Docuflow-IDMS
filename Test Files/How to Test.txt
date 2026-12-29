@@ -1,0 +1,25 @@
+HOW TO TEST DOCUFLOW
+
+1. Start the app and open Compress / Decompress.
+2. Drop one of these files in and click Compress File.
+3. Click Save File. The name should end in .txt.huff
+4. Click Reset, drop in the saved .huff file and click Decompress File.
+5. Save it under a new name and compare it with the original.
+   It should be exactly the same.
+
+WHAT TO EXPECT (sizes can differ by a few bytes)
+
+File                  Original   Compressed   Size after
+Repeated Text.txt     20000      10518        53%
+Student Records.txt   5270       3194         61%
+Sample Notes.txt      1617       1218         75%
+Tiny File.txt         15         70           467%
+
+Tiny File.txt gets bigger, and that is normal. The app also has to save the
+byte counts, and in a very small file they take more room than the text.
+
+TEST A WRONG FILE
+Drop in Tiny File.txt and click Decompress File without compressing it first.
+The app should say "Decompression Failed!".
+
+The names and marks in Student Records.txt are made up.

@@ -5,6 +5,21 @@ import java.util.PriorityQueue;
 
 public class HuffmanCompressor {
 
+    private static final String EXTENSION = ".huff";
+
+    /** report.pdf becomes report.pdf.huff, so the original type is not lost. */
+    public static String compressedName(String originalName) {
+        return originalName + EXTENSION;
+    }
+
+    /** report.pdf.huff becomes report.pdf again. */
+    public static String restoredName(String compressedName) {
+        if (compressedName.endsWith(EXTENSION) && compressedName.length() > EXTENSION.length()) {
+            return compressedName.substring(0, compressedName.length() - EXTENSION.length());
+        }
+        return "restored_" + compressedName;
+    }
+
     public static void compress(String inputFile, String outputFile) throws IOException {
         byte[] data = readFile(inputFile);
 
@@ -89,17 +104,30 @@ public class HuffmanCompressor {
 
 
     public static void decompress(String inputFile, String outputFile) throws IOException {
-        DataInputStream in = new DataInputStream(
-                new BufferedInputStream(new FileInputStream(inputFile)));
+        try (DataInputStream in = new DataInputStream(
+                new BufferedInputStream(new FileInputStream(inputFile)))) {
+            writeFile(outputFile, decode(in));
+        }
+    }
 
-
+    private static byte[] decode(DataInputStream in) throws IOException {
         int totalBytes  = in.readInt();
         int uniqueCount = in.readInt();
+        if (totalBytes < 0 || uniqueCount < 0 || uniqueCount > 256) {
+            throw new IOException("This file was not compressed by DocuFlow");
+        }
         int[] frequency = new int[256];
         for (int i = 0; i < uniqueCount; i++) {
             int byteValue = in.readByte() & 0xFF;
             int freq      = in.readInt();
             frequency[byteValue] = freq;
+        }
+
+        // The counts must add up to the file size, or this is not our format.
+        long counted = 0;
+        for (int f : frequency) counted += f;
+        if (counted != totalBytes) {
+            throw new IOException("This file was not compressed by DocuFlow");
         }
 
         HuffmanNode root = buildTree(frequency);
@@ -126,9 +154,10 @@ public class HuffmanCompressor {
                 }
             }
         }
-        in.close();
-
-        writeFile(outputFile, result);
+        if (produced < totalBytes) {
+            throw new IOException("The compressed file is incomplete");
+        }
+        return result;
     }
 
     public static HuffmanNode buildTree(int[] frequency) {

@@ -34,6 +34,7 @@ public class SelectFileGUI {
 
     File selectedFile;
     File processedFile;
+    String suggestedName;
 
     public Scene getScene(Stage stage, SceneHistory history) {
 
@@ -174,12 +175,13 @@ public class SelectFileGUI {
 
             if (file != null) {
                 selectedFile = file;
+                processedFile = null;
                 info.setText("File : " + file.getName());
                 title.setText("File Selected!");
                 title.setFill(Color.web("#22C55E"));
                 box.setFill(Color.rgb(34, 197, 94, 0.12));
                 shadow.setColor(Color.rgb(34, 197, 94, 0.45));
-                save.setDisable(false);
+                save.setDisable(true);
             }
         });
 
@@ -200,6 +202,7 @@ public class SelectFileGUI {
             if (board.hasFiles() && board.getFiles().size() == 1) {
 
                 selectedFile = board.getFiles().get(0);
+                processedFile = null;
 
                 info.setText("File : " + selectedFile.getName());
                 title.setText("File Dropped Successfully");
@@ -207,7 +210,7 @@ public class SelectFileGUI {
                 box.setFill(Color.rgb(34, 197, 94, 0.12));
                 box.setStroke(Color.web("#22C55E"));
                 shadow.setColor(Color.rgb(34, 197, 94, 0.45));
-                save.setDisable(false);
+                save.setDisable(true);
 
                 success = true;
             }
@@ -221,10 +224,11 @@ public class SelectFileGUI {
             if (selectedFile != null) {
 
                 try {
-                    File tempFile = File.createTempFile("compressed_", ".txt");
+                    File tempFile = File.createTempFile("docuflow_", ".tmp");
                     HuffmanCompressor.compress(selectedFile.getAbsolutePath(), tempFile.getAbsolutePath());
 
                     processedFile = tempFile;
+                    suggestedName = HuffmanCompressor.compressedName(selectedFile.getName());
                     title.setText("Compression Successful\n\n" +
                             HuffmanCompressor.getCompressionInfo(selectedFile.getAbsolutePath(),
                                     tempFile.getAbsolutePath())
@@ -235,6 +239,8 @@ public class SelectFileGUI {
 
                 } catch (Exception ex) {
 
+                    processedFile = null;
+                    save.setDisable(true);
                     title.setText("Compression Failed!");
                     title.setFill(Color.web("#EF4444"));
                 }
@@ -244,7 +250,7 @@ public class SelectFileGUI {
         decompress.setOnAction(e -> {
             if (selectedFile != null) {
                 try {
-                    File tempFile = File.createTempFile("decompressed_", ".txt");
+                    File tempFile = File.createTempFile("docuflow_", ".tmp");
 
                     HuffmanCompressor.decompress(
                             selectedFile.getAbsolutePath(),
@@ -252,6 +258,7 @@ public class SelectFileGUI {
                     );
 
                     processedFile = tempFile;
+                    suggestedName = HuffmanCompressor.restoredName(selectedFile.getName());
                     title.setText("Decompression Successful\n\n" +
                             HuffmanCompressor.getDecompressionInfo(selectedFile.getAbsolutePath(),
                                     tempFile.getAbsolutePath())
@@ -261,7 +268,10 @@ public class SelectFileGUI {
                     save.setDisable(false);
 
                 } catch (Exception ex) {
+                    processedFile = null;
+                    save.setDisable(true);
                     title.setText("Decompression Failed!");
+                    info.setText("Choose a file that DocuFlow compressed");
                     title.setFill(Color.web("#EF4444"));
                 }
             }
@@ -271,7 +281,7 @@ public class SelectFileGUI {
             if (processedFile != null) {
                 FileChooser chooser = new FileChooser();
                 chooser.setTitle("Save File");
-                chooser.setInitialFileName(processedFile.getName());
+                chooser.setInitialFileName(suggestedName);
 
                 File destination = chooser.showSaveDialog(stage);
 

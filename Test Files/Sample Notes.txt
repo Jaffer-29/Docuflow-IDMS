@@ -1,0 +1,40 @@
+DOCUFLOW TEST FILE: DATA STRUCTURES NOTES
+
+1. Stack
+A stack is a last in, first out structure. The last item you add is the first
+one you take out. DocuFlow uses a stack for its Back button. Each time you open
+a new screen, the old screen is pushed onto the stack. When you click Back, the
+top screen is popped and shown again.
+
+2. Queue
+A queue is a first in, first out structure. The first item you add is the first
+one you take out, like people waiting in a line.
+
+3. Priority queue
+A priority queue always gives you the smallest item first, no matter when it was
+added. DocuFlow uses one to find the two rarest nodes when it builds a tree.
+
+4. Binary tree
+In a binary tree, every node has at most two children, called left and right.
+A node with no children is called a leaf. In a Huffman tree, each leaf holds one
+byte from the file.
+
+5. Huffman coding
+Normal text uses eight bits for every character. Huffman coding gives short codes
+to common characters and longer codes to rare ones. In English, the space and the
+letter e appear often, so they get short codes. The letters q and z are rare, so
+they get longer codes. The whole file becomes smaller, and nothing is lost.
+
+6. Steps
+Count how often each byte appears.
+Make one node for each byte.
+Join the two smallest nodes until one tree is left.
+Walk the tree to get the code for each byte.
+Write the counts first, then write the packed bits.
+
+7. How to check the result
+Compress this file and save it. Then open the saved .huff file in DocuFlow and
+decompress it. The restored file should match this one exactly, including this
+last line.
+
+END OF TEST FILE
